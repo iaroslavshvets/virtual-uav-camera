@@ -89,6 +89,19 @@ describe('creating a world', () => {
     );
   });
 
+  it('asks for the ground held around the view only when it is given', async () => {
+    const opened = await theFormOpened();
+    await theRoutePicked();
+    await written('Ground around the view', '175');
+
+    const body = (await created(opened.asked)) as {settings: typeof DEFAULT_SETTINGS};
+
+    expect(body.settings.flight).toEqual({
+      ...DEFAULT_SETTINGS.flight,
+      ground_around_the_view_m: 175,
+    });
+  });
+
   it('asks for the season and the imagery release that are picked', async () => {
     const opened = await theFormOpened();
     await theRoutePicked();

@@ -1,6 +1,6 @@
 """The ground a world holds: wherever the camera can look from where the aircraft may fly. That
 is off its route as far as the flight allowance lets it, rolled as far as it rolls, and as far
-as the frame reaches from the ground the camera looks at."""
+around the ground the camera looks at as the allowance says, or the frame reaches."""
 from __future__ import annotations
 
 import itertools
@@ -103,7 +103,8 @@ class MappedGround:
         def reach_m(agl_m: float) -> float:
             return (flight.off_route_m
                     + view_swing_across_track_m(agl_m, camera.mount, flight.largest_roll_deg)
-                    + frame_reach_m(agl_m, camera))
+                    + (frame_reach_m(agl_m, camera) if flight.ground_around_the_view_m is None
+                       else flight.ground_around_the_view_m))
 
         discs: list[GroundDisc] = []
         highest_agl_m = LOWEST_MAPPED_AGL_M

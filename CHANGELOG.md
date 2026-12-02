@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 (2026-12-03)
+
+- `flight.ground_around_the_view_m` sets how far around the ground point the camera looks at
+  a world holds ground, in place of as far as the frame's corners see. Every world is named
+  anew, since its settings record names the new setting; downloads are reused.
+
 ## 0.1.0 (2026-12-03)
 
 The first release.

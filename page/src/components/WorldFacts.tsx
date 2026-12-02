@@ -88,7 +88,11 @@ export function WorldFacts({world}: {world: World}) {
         {
           key: 'flight',
           label: 'Flight',
-          children: `up to ${metresShown(flight.off_route_m)} off the route, rolled up to ${flight.largest_roll_deg}°`,
+          children:
+            `up to ${metresShown(flight.off_route_m)} off the route, rolled up to ${flight.largest_roll_deg}°` +
+            (flight.ground_around_the_view_m === null
+              ? ''
+              : `, ${metresShown(flight.ground_around_the_view_m)} around the view`),
         },
       ]}
     />

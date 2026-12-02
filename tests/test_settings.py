@@ -37,6 +37,7 @@ def test_settings_that_name_nothing_are_a_nadir_camera_in_clear_air_of_the_image
     assert (settings.camera.width_px, settings.camera.height_px) == (640, 480)
     assert settings.flight.off_route_m == 300.0
     assert settings.flight.largest_roll_deg == 30.0
+    assert settings.flight.ground_around_the_view_m is None
     assert settings.imagery == EsriWayback(OLDER_THAN_CURRENT_RELEASE)
     assert settings.season is None
     assert settings.look.time is None
@@ -49,7 +50,7 @@ def test_every_setting_is_read_from_its_section(tmp_path: Path) -> None:
         "camera": {"field_of_view_deg": 80, "tilt_down_from_horizontal_deg": 60,
                    "tilt_azimuth_deg": 90, "roll_about_boresight_deg": 5,
                    "width_px": 800, "height_px": 600},
-        "flight": {"off_route_m": 120, "largest_roll_deg": 45},
+        "flight": {"off_route_m": 120, "largest_roll_deg": 45, "ground_around_the_view_m": 175},
         "imagery": {"release": 12345},
         "season": "2026-01-15",
         "time": "2026-07-10T14:30:00+03:00",
@@ -62,7 +63,8 @@ def test_every_setting_is_read_from_its_section(tmp_path: Path) -> None:
     assert (mount.field_of_view_deg, mount.tilt_down_from_horizontal_deg,
             mount.tilt_azimuth_body_deg, mount.roll_about_boresight_deg) == (80, 60, 90, 5)
     assert (settings.camera.width_px, settings.camera.height_px) == (800, 600)
-    assert (settings.flight.off_route_m, settings.flight.largest_roll_deg) == (120, 45)
+    assert (settings.flight.off_route_m, settings.flight.largest_roll_deg,
+            settings.flight.ground_around_the_view_m) == (120, 45, 175)
     assert settings.imagery == EsriWayback(12345)
     assert settings.season == date(2026, 1, 15)
     assert settings.look.time == datetime(2026, 7, 10, 14, 30, tzinfo=KYIV_SUMMER)
@@ -75,8 +77,8 @@ def test_every_setting_is_read_from_its_section(tmp_path: Path) -> None:
 
 def test_settings_written_down_are_read_back_as_they_were(tmp_path: Path) -> None:
     settings = _read(tmp_path, {
-        "camera": {"field_of_view_deg": 80}, "imagery": {"release": CURRENT_RELEASE},
-        "season": "2026-01-15", "time": "2026-07-10T14:30:00+00:00",
+        "camera": {"field_of_view_deg": 80}, "flight": {"ground_around_the_view_m": 175},
+        "imagery": {"release": CURRENT_RELEASE}, "season": "2026-01-15", "time": "2026-07-10T14:30:00+00:00",
         "air": {"visibility_km": 8}, "sensor": {"blur_px": 1.5}})
 
     assert WorldSettings.from_record(json.loads(json.dumps(settings.record()))) == settings
@@ -144,6 +146,7 @@ def test_a_look_can_be_put_on_settings_leaving_the_ground_as_it_was() -> None:
     ({"camera": {"width_px": 640.5}}, "width_px"),
     ({"flight": {"off_route_m": -1}}, "off_route_m"),
     ({"flight": {"largest_roll_deg": 90}}, "largest_roll_deg"),
+    ({"flight": {"ground_around_the_view_m": 0}}, "ground_around_the_view_m"),
     ({"imagery": {"release": "newest"}}, "release"),
     ({"imagery": {"source": "bing"}}, "source"),
     ({"imagery": OWN_TILES | {"release": "current"}}, "release"),

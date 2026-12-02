@@ -133,6 +133,24 @@ def test_the_ground_a_rolled_camera_looks_at_from_the_corridor_s_edge_is_mapped(
         _north_of(ROUTE_LATITUDE_DEG, side * reach_m * JUST_OUTSIDE), mid_route_deg)
 
 
+@pytest.mark.parametrize("side", [-1.0, 1.0])
+def test_a_world_told_how_much_ground_to_hold_around_the_view_holds_that_and_no_more(
+        side: float) -> None:
+    around_the_view_m = 175.0
+    flight = FlightAllowance(off_route_m=OFF_ROUTE_M, largest_roll_deg=LARGEST_ROLL_DEG,
+                             ground_around_the_view_m=around_the_view_m)
+    mapped = MappedGround.of(_camera(), flight, _eastbound_route(), _level_terrain)
+    mid_route_deg = _east_of(30.0, 10_000.0)
+    reach_m = OFF_ROUTE_M + view_swing_across_track_m(
+        HEIGHT_ABOVE_GROUND_M, NADIR, LARGEST_ROLL_DEG) + around_the_view_m
+
+    assert reach_m < _reach_across_the_track_m()
+    assert mapped.holds(
+        _north_of(ROUTE_LATITUDE_DEG, side * reach_m * JUST_INSIDE), mid_route_deg)
+    assert not mapped.holds(
+        _north_of(ROUTE_LATITUDE_DEG, side * reach_m * JUST_OUTSIDE), mid_route_deg)
+
+
 def test_a_tilted_camera_s_ground_is_mapped_past_the_route_s_end_and_not_behind_it() -> None:
     mapped = _mapped(TILTED_AHEAD)
     looks_ahead_m = principal_offset_m(HEIGHT_ABOVE_GROUND_M, TILTED_AHEAD)

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "virtual-uav-camera"
-version = "0.1.0"
+version = "0.2.0"
 description = "A synthetic downward-looking camera for simulated UAV flights, drawn from dated aerial imagery and terrain along a waypoint route."
 readme = "README.md"
 license = "Apache-2.0"

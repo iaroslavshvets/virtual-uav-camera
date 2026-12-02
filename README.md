@@ -127,7 +127,8 @@ default. `virtual-uav-camera settings` prints them all with their defaults:
   },
   "flight": {
     "off_route_m": 300.0,
-    "largest_roll_deg": 30.0
+    "largest_roll_deg": 30.0,
+    "ground_around_the_view_m": null
   },
   "imagery": {
     "source": "esri_wayback",
@@ -159,6 +160,7 @@ default. `virtual-uav-camera settings` prints them all with their defaults:
 | `camera.width_px`, `camera.height_px` | The frame's size. |
 | `flight.off_route_m` | How far off its route the aircraft may fly. |
 | `flight.largest_roll_deg` | The largest roll it flies with. |
+| `flight.ground_around_the_view_m` | How far around the ground point the camera looks at the world holds ground. Left out (`null`), it holds as far as the frame's corners see. Set it to hold exactly the ground another tool maps, for example half the crop a matcher's map cells are cut at. |
 | `imagery.source` | Where the ground's pictures come from: `"esri_wayback"` (Esri World Imagery Wayback) or `"tile_server"` (any server of map tiles, or a folder of them). |
 | `imagery.release` | For `esri_wayback`: which release to draw. `"older_than_current"` is the newest picture of the ground taken on another day than the current release's. The others are `"current"` and a release's number. |
 | `imagery.address` | For `tile_server`: the tiles' address, naming the tile's `{z}`, `{x}` and `{y}`, or `{-y}` for rows counted from the south as TMS counts them. `https://`, `http://` or `file://`. |

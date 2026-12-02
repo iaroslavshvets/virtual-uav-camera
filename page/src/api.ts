@@ -45,7 +45,11 @@ export type LookRecord = {
 
 export type SettingsRecord = LookRecord & {
   camera: CameraRecord;
-  flight: {off_route_m: number; largest_roll_deg: number};
+  flight: {
+    off_route_m: number;
+    largest_roll_deg: number;
+    ground_around_the_view_m: number | null;
+  };
   imagery: ImagerySettings;
   season: string | null;
 };

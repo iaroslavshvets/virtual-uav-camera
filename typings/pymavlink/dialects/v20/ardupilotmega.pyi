@@ -1,0 +1,9 @@
+"""Minimal stub for pymavlink.dialects.v20.ardupilotmega."""
+from __future__ import annotations
+
+from typing import Any
+
+class MAVLink:
+    def __init__(self, *args: Any, **kwargs: Any) -> None: ...
+    def encode(self, *args: Any, **kwargs: Any) -> Any: ...
+    def parse_char(self, c: bytes) -> Any: ...

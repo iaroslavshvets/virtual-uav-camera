@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  page:
+    name: Web interface page
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: page
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: page/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: page
+          path: src/virtual_uav_camera/page
+          if-no-files-found: error
+
+  python:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install -e . --group dev
+      - run: ruff check .
+      - run: pyright
+      - run: pytest
+
+  package:
+    name: Wheel with the page
+    needs: page
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: page
+          path: src/virtual_uav_camera/page
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --upgrade pip build
+      - run: python -m build
+      - name: The wheel holds the built page
+        run: unzip -l dist/*.whl | grep -q "virtual_uav_camera/page/index.html"
+      - name: The wheel installs and runs on its own
+        run: |
+          python -m venv /tmp/installed
+          /tmp/installed/bin/pip install "$(ls dist/*.whl)[mavlink]"
+          /tmp/installed/bin/virtual-uav-camera settings
+          /tmp/installed/bin/python -I -c "import virtual_uav_camera; print(virtual_uav_camera.__version__)"

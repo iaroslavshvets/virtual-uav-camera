@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# The web interface's page: its packages, and the page built into the package
+node_modules/
+/src/virtual_uav_camera/page/
+*.tsbuildinfo
+page/coverage/
+
+# What running the library in the checkout makes
+/worlds/
+/downloads/
+/settings.json
+/*.waypoints
+/*.png
+/*.jpg
+
+# Editors and systems
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Local secrets
+.env
+.env.*

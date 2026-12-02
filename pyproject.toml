@@ -1,0 +1,93 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "virtual-uav-camera"
+version = "0.1.0"
+description = "A synthetic downward-looking camera for simulated UAV flights, drawn from dated aerial imagery and terrain along a waypoint route."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Iaroslav Shvets" }]
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.0",
+    "opencv-python-headless>=4.10",
+]
+keywords = ["uav", "drone", "simulation", "camera", "sitl", "ardupilot", "aerial-imagery", "visual-navigation"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: GIS",
+    "Topic :: Scientific/Engineering :: Image Processing",
+    "Topic :: Scientific/Engineering :: Visualization",
+    "Typing :: Typed",
+]
+
+[project.optional-dependencies]
+mavlink = ["pymavlink>=2.4"]
+
+[project.scripts]
+virtual-uav-camera = "virtual_uav_camera.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/iaroslavshvets/virtual-uav-camera"
+Source = "https://github.com/iaroslavshvets/virtual-uav-camera"
+Issues = "https://github.com/iaroslavshvets/virtual-uav-camera/issues"
+
+[dependency-groups]
+dev = [
+    "pymavlink>=2.4",
+    "pytest>=8",
+    "pyright>=1.1.400",
+    "ruff>=0.12",
+    "build>=1.2",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/virtual_uav_camera"]
+artifacts = ["src/virtual_uav_camera/page/**"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "src/virtual_uav_camera",
+    "tests",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+]
+artifacts = ["src/virtual_uav_camera/page/**"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+
+[tool.pyright]
+include = ["src", "tests"]
+exclude = ["**/__pycache__", "page"]
+stubPath = "typings"
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+reportUnnecessaryTypeIgnoreComment = true
+reportUninitializedInstanceVariable = true
+reportImplicitOverride = true
+reportCallInDefaultInitializer = true
+reportPropertyTypeMismatch = true
+reportOverlappingOverload = true
+reportUnusedCallResult = "none"
+reportMissingModuleSource = "none"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["page"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["UP040", "SIM115"]

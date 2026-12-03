@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1 (2026-12-03)
+
+- The web interface's Look panel lays its sliders out two to a row, and one to a row when
+  the panel is narrow.
+- The web interface's Create a world form closes only on its Close button or its cross, not
+  on a click beside it or Escape, so settings being written are not lost by accident.
+
 ## 0.2.0 (2026-12-03)
 
 - `flight.ground_around_the_view_m` sets how far around the ground point the camera looks at

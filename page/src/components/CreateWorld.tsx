@@ -387,6 +387,8 @@ export function CreateWorld({
         confirmLoading={creation.running}
         onOk={form.submit}
         onCancel={() => setOpen(false)}
+        mask={{closable: false}}
+        keyboard={false}
         destroyOnHidden
       >
         <Typography.Paragraph type="secondary">

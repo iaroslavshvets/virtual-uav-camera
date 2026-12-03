@@ -1,5 +1,6 @@
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import {ConfigProvider} from 'antd';
 import {describe, expect, it, vi} from 'vitest';
 import type {Creation} from '../api';
 import {CreateWorld} from '../components/CreateWorld';
@@ -17,11 +18,17 @@ const CREATING: Creation = {
   error: null,
 };
 const CREATED: Creation = {...CREATING, state: 'created', said: 'done'};
+// Without it the modal's animations never end here, so it neither shows nor goes.
+const NO_ANIMATION = {token: {motion: false}};
 
 async function theFormOpened(creations: Creation[] = [CREATING, CREATED]) {
   const asked = aPretendInterface({creations});
   const onCreated = vi.fn();
-  render(<CreateWorld onCreated={onCreated} />);
+  render(
+    <ConfigProvider theme={NO_ANIMATION}>
+      <CreateWorld onCreated={onCreated} />
+    </ConfigProvider>,
+  );
   await userEvent.click(screen.getByRole('button', {name: 'Create a world'}));
   await screen.findByLabelText('Field of view');
   return {asked, onCreated};
@@ -167,5 +174,32 @@ describe('creating a world', () => {
 
     expect(await screen.findByText('Pick the route')).toBeInTheDocument();
     expect(creationsStarted(opened.asked)).toEqual([]);
+  });
+
+  it('stays open on a click beside it and on Escape', async () => {
+    await theFormOpened();
+
+    await userEvent.click(
+      document.querySelector('.ant-modal-wrap') as HTMLElement,
+    );
+    await userEvent.keyboard('{Escape}');
+
+    expect(screen.getByLabelText('Field of view')).toBeVisible();
+  });
+
+  it.each([
+    ['its Close button', (close: HTMLElement) => close.textContent === 'Close'],
+    ['its cross', (close: HTMLElement) => close.textContent !== 'Close'],
+  ])('closes on %s', async (_, isTheOne) => {
+    await theFormOpened();
+    const close = screen
+      .getAllByRole('button', {name: 'Close'})
+      .find(isTheOne) as HTMLElement;
+
+    await userEvent.click(close);
+
+    await waitFor(() =>
+      expect(screen.queryByLabelText('Field of view')).not.toBeInTheDocument(),
+    );
   });
 });

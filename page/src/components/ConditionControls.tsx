@@ -1,3 +1,4 @@
+import {Flex} from 'antd';
 import type {Conditions} from '../settings';
 import {hazeShown, shareShown} from '../settings';
 import {positionOf, VISIBILITY_SCALE, visibilityAt} from '../visibilityScale';
@@ -19,42 +20,44 @@ export function ConditionControls({
   onChange,
 }: Props) {
   return (
-    <>
+    <Flex vertical gap="small">
       <TimeOfDayControl
         timeOfDay={conditions.timeOfDay}
         startsOn={lightStartsOn}
         onChange={timeOfDay => onChange({...conditions, timeOfDay})}
       />
-      <SettingSlider
-        {...VISIBILITY_SCALE}
-        label="Haze"
-        shown={hazeShown(conditions.visibilityKm)}
-        value={positionOf(conditions.visibilityKm)}
-        onChange={position =>
-          onChange({...conditions, visibilityKm: visibilityAt(position)})
-        }
-      />
-      <SettingSlider
-        {...SHARE}
-        label="Fog"
-        shown={shareShown(conditions.fog)}
-        value={conditions.fog}
-        onChange={fog => onChange({...conditions, fog})}
-      />
-      <SettingSlider
-        {...SHARE}
-        label="Cloud"
-        shown={shareShown(conditions.cloud)}
-        value={conditions.cloud}
-        onChange={cloud => onChange({...conditions, cloud})}
-      />
-      <SettingSlider
-        {...SHARE}
-        label="Rain"
-        shown={shareShown(conditions.rain)}
-        value={conditions.rain}
-        onChange={rain => onChange({...conditions, rain})}
-      />
-    </>
+      <div className="setting-sliders">
+        <SettingSlider
+          {...VISIBILITY_SCALE}
+          label="Haze"
+          shown={hazeShown(conditions.visibilityKm)}
+          value={positionOf(conditions.visibilityKm)}
+          onChange={position =>
+            onChange({...conditions, visibilityKm: visibilityAt(position)})
+          }
+        />
+        <SettingSlider
+          {...SHARE}
+          label="Fog"
+          shown={shareShown(conditions.fog)}
+          value={conditions.fog}
+          onChange={fog => onChange({...conditions, fog})}
+        />
+        <SettingSlider
+          {...SHARE}
+          label="Cloud"
+          shown={shareShown(conditions.cloud)}
+          value={conditions.cloud}
+          onChange={cloud => onChange({...conditions, cloud})}
+        />
+        <SettingSlider
+          {...SHARE}
+          label="Rain"
+          shown={shareShown(conditions.rain)}
+          value={conditions.rain}
+          onChange={rain => onChange({...conditions, rain})}
+        />
+      </div>
+    </Flex>
   );
 }

@@ -67,6 +67,23 @@ body {
   flex: 1;
 }
 
+.look .ant-card-body {
+  container-type: inline-size;
+}
+
+.setting-sliders {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 24px;
+}
+
+/* Too narrow for two sliders side by side: their labels and values would wrap. */
+@container (max-width: 320px) {
+  .setting-sliders {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .whole-width {
   width: 100%;
 }

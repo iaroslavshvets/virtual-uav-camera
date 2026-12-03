@@ -61,6 +61,7 @@ export function Workspace({world, onWorldMade}: Props) {
           </Card>
           <Card
             title="Look"
+            className="look"
             extra={
               <Button
                 size="small"

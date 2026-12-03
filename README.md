@@ -104,9 +104,13 @@ above sea level. Every other row's altitude is taken in the frame the row names:
 level, above home, or above the terrain. A jump back (`DO_JUMP`) is followed once, so the leg
 that closes a loop is part of the route.
 
-**The ground a world holds** reaches as far from the route as the camera can see. That is
-the distance the aircraft may stray off the route, plus how far its view swings when it rolls
-as far as it may, plus half the frame's diagonal at the slant the camera looks at the ground.
+**The ground a world holds** is everything the camera's frame can see from wherever the
+aircraft may fly. Around the ground point the camera looks at, at every place along the route,
+it reaches the distance the aircraft may stray off the route, plus how far its view swings when
+it rolls as far as it may, plus half the frame's diagonal at the slant the camera looks at the
+ground. The swing and the frame are taken from the highest the aircraft may fly there: its
+planned height and what it may fly above it. Nothing else decides it: not what the frames are
+used for, nor any tool that reads them.
 Where the route is planned low enough for the camera to see finer detail than the world's
 imagery holds, the world also keeps sharper imagery and draws it from below that height.
 
@@ -128,7 +132,7 @@ default. `virtual-uav-camera settings` prints them all with their defaults:
   "flight": {
     "off_route_m": 300.0,
     "largest_roll_deg": 30.0,
-    "ground_around_the_view_m": null
+    "above_plan_m": 50.0
   },
   "imagery": {
     "source": "esri_wayback",
@@ -160,7 +164,7 @@ default. `virtual-uav-camera settings` prints them all with their defaults:
 | `camera.width_px`, `camera.height_px` | The frame's size. |
 | `flight.off_route_m` | How far off its route the aircraft may fly. |
 | `flight.largest_roll_deg` | The largest roll it flies with. |
-| `flight.ground_around_the_view_m` | How far around the ground point the camera looks at the world holds ground. Left out (`null`), it holds as far as the frame's corners see. Set it to hold exactly the ground another tool maps, for example half the crop a matcher's map cells are cut at. |
+| `flight.above_plan_m` | How far above its planned height it may fly. |
 | `imagery.source` | Where the ground's pictures come from: `"esri_wayback"` (Esri World Imagery Wayback) or `"tile_server"` (any server of map tiles, or a folder of them). |
 | `imagery.release` | For `esri_wayback`: which release to draw. `"older_than_current"` is the newest picture of the ground taken on another day than the current release's. The others are `"current"` and a release's number. |
 | `imagery.address` | For `tile_server`: the tiles' address, naming the tile's `{z}`, `{x}` and `{y}`, or `{-y}` for rows counted from the south as TMS counts them. `https://`, `http://` or `file://`. |

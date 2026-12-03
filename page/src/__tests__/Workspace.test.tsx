@@ -287,7 +287,9 @@ describe('the workspace of a world', () => {
       screen.getByText('80° field of view, tilted 90° down, 640 by 480 pixels'),
     ).toBeInTheDocument();
     expect(
-      screen.getByText('up to 250 m off the route, rolled up to 30°'),
+      screen.getByText(
+        'up to 250 m off the route and 50 m above its plan, rolled up to 30°',
+      ),
     ).toBeInTheDocument();
   });
 

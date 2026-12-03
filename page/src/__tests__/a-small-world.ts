@@ -11,7 +11,7 @@ export const DEFAULT_SETTINGS: SettingsRecord = {
     width_px: 640,
     height_px: 480,
   },
-  flight: {off_route_m: 300, largest_roll_deg: 30, ground_around_the_view_m: null},
+  flight: {off_route_m: 300, largest_roll_deg: 30, above_plan_m: 50},
   imagery: {source: 'esri_wayback', release: 'older_than_current'},
   season: null,
   time: null,

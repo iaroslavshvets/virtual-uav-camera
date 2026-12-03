@@ -114,10 +114,7 @@ function settingsOf(
   return {
     ...defaults,
     camera: chosen.camera,
-    flight: {
-      ...chosen.flight,
-      ground_around_the_view_m: chosen.flight.ground_around_the_view_m ?? null,
-    },
+    flight: chosen.flight,
     imagery: imageryOf(chosen),
     season: chosen.season === null ? null : chosen.season.format(DAY),
     ...lookWritten(look),
@@ -239,15 +236,12 @@ function SettingsForm({
           min={0}
           max={89}
         />
-        <Col xs={24} sm={HALF_ROW}>
-          <Form.Item
-            name={['flight', 'ground_around_the_view_m']}
-            label="Ground around the view"
-            extra="How far around the point the camera looks at the world holds ground; as far as the frame's corners see when left out"
-          >
-            <InputNumber min={1} suffix="m" className="whole-width" />
-          </Form.Item>
-        </Col>
+        <NumberField
+          name={['flight', 'above_plan_m']}
+          label="Above its plan"
+          unit="m"
+          min={0}
+        />
       </Row>
       <Divider titlePlacement="start">Ground</Divider>
       <Row gutter={BETWEEN_FIELDS_PX}>

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 (2026-12-03)
+
+- The ground a world holds comes from the camera, the route and the flight allowance alone:
+  as far around the ground point the camera looks at as the frame's corners see.
+  `flight.ground_around_the_view_m`, which set it by hand, is gone.
+- `flight.above_plan_m` (50 m unless set) is how far above its planned height the aircraft
+  may fly; a world holds the ground the camera sees from there too.
+- Every world is named anew, since its settings record changed; downloads are reused.
+
 ## 0.2.1 (2026-12-03)
 
 - The web interface's Look panel lays its sliders out two to a row, and one to a row when

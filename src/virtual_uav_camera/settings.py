@@ -32,6 +32,7 @@ STRAIGHT_DOWN_DEG = 90.0
 DEFAULT_FRAME_SIZE_PX = (640, 480)
 DEFAULT_OFF_ROUTE_M = 300.0
 DEFAULT_LARGEST_ROLL_DEG = 30.0
+DEFAULT_ABOVE_PLAN_M = 50.0
 CLEAR_AIR = 0.0
 SENSOR_S_OWN_BLUR_PX = 0.0
 SENSOR_S_OWN_NOISE_STD = 2.0
@@ -68,14 +69,13 @@ class CameraSettings:
 
 @dataclass(frozen=True)
 class FlightAllowance:
-    """How far off its route the aircraft may fly, and the largest roll it flies with: the
-    ground a world holds reaches as far as the camera's view can be taken by either, and
-    around the ground point the camera looks at as far as ``ground_around_the_view_m``, or
-    as far as the frame's corners see when that is not said."""
+    """How far off its route and above its planned height the aircraft may fly, and the
+    largest roll it flies with: the ground a world holds reaches as far as the camera's frame
+    sees from wherever these can take it."""
 
     off_route_m: float = DEFAULT_OFF_ROUTE_M
     largest_roll_deg: float = DEFAULT_LARGEST_ROLL_DEG
-    ground_around_the_view_m: float | None = None
+    above_plan_m: float = DEFAULT_ABOVE_PLAN_M
 
 
 @dataclass(frozen=True)
@@ -168,7 +168,7 @@ class WorldSettings:
             "field_of_view_deg", "tilt_down_from_horizontal_deg", "tilt_azimuth_deg",
             "roll_about_boresight_deg", "width_px", "height_px"))
         flight = _section(settings.get("flight", {}), "flight",
-                          ("off_route_m", "largest_roll_deg", "ground_around_the_view_m"))
+                          ("off_route_m", "largest_roll_deg", "above_plan_m"))
         air = _section(settings.get("air", {}), "air", ("visibility_km", "fog", "rain", "cloud"))
         sensor = _section(settings.get("sensor", {}), "sensor", (
             "blur_px", "noise_std", "exposure_jitter", "exposure_gain"))
@@ -193,9 +193,8 @@ class WorldSettings:
                 off_route_m=_number(flight, "off_route_m", DEFAULT_OFF_ROUTE_M, at_least=0.0),
                 largest_roll_deg=_number(flight, "largest_roll_deg", DEFAULT_LARGEST_ROLL_DEG,
                                          at_least=0.0, below=QUARTER_TURN_DEG),
-                ground_around_the_view_m=None if flight.get(
-                    "ground_around_the_view_m") is None else _number(
-                        flight, "ground_around_the_view_m", 0.0, above=0.0)),
+                above_plan_m=_number(flight, "above_plan_m", DEFAULT_ABOVE_PLAN_M,
+                                     at_least=0.0)),
             imagery=_imagery(settings.get("imagery", {})),
             season=_day(settings.get("season")),
             look=Look(
@@ -228,7 +227,7 @@ class WorldSettings:
                 "width_px": self.camera.width_px, "height_px": self.camera.height_px},
             "flight": {"off_route_m": self.flight.off_route_m,
                        "largest_roll_deg": self.flight.largest_roll_deg,
-                       "ground_around_the_view_m": self.flight.ground_around_the_view_m},
+                       "above_plan_m": self.flight.above_plan_m},
             "imagery": _imagery_record(self.imagery),
             "season": None if self.season is None else self.season.isoformat(),
             "time": None if self.look.time is None else self.look.time.isoformat(),

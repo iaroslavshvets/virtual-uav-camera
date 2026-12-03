@@ -1,6 +1,7 @@
-"""The ground a world holds: wherever the camera can look from where the aircraft may fly. That
-is off its route as far as the flight allowance lets it, rolled as far as it rolls, and as far
-around the ground the camera looks at as the allowance says, or the frame reaches."""
+"""The ground a world holds: wherever the camera's frame can see from where the aircraft may
+fly. That is off its route and above its planned height as far as the flight allowance lets
+it, rolled as far as it rolls, and as far around the ground the camera looks at as the frame
+reaches from there."""
 from __future__ import annotations
 
 import itertools
@@ -100,11 +101,14 @@ class MappedGround:
         def planned_altitude_m(point: RoutePoint) -> float:
             return above_sea_level_m(point, home_terrain_m, terrain_at)
 
-        def reach_m(agl_m: float) -> float:
+        def reach_m(planned_agl_m: float) -> float:
+            highest_agl_m = planned_agl_m + flight.above_plan_m
             return (flight.off_route_m
-                    + view_swing_across_track_m(agl_m, camera.mount, flight.largest_roll_deg)
-                    + (frame_reach_m(agl_m, camera) if flight.ground_around_the_view_m is None
-                       else flight.ground_around_the_view_m))
+                    + view_swing_across_track_m(
+                        highest_agl_m, camera.mount, flight.largest_roll_deg)
+                    + frame_reach_m(highest_agl_m, camera)
+                    + principal_offset_m(highest_agl_m, camera.mount)
+                    - principal_offset_m(planned_agl_m, camera.mount))
 
         discs: list[GroundDisc] = []
         highest_agl_m = LOWEST_MAPPED_AGL_M

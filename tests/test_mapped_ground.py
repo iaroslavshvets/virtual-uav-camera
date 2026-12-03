@@ -1,5 +1,5 @@
 """The ground a world holds: wherever the camera can look from where the aircraft may fly,
-off its route as far as it is allowed and rolled as far as it rolls."""
+off its route and above its planned height as far as it is allowed, rolled as far as it rolls."""
 from __future__ import annotations
 
 import math
@@ -20,7 +20,9 @@ from virtual_uav_camera.settings import CameraMount, CameraSettings, FlightAllow
 METRES_PER_DEGREE = math.pi * 6_371_008.8 / 180.0
 OFF_ROUTE_M = 250.0
 LARGEST_ROLL_DEG = 30.0
-FLIGHT = FlightAllowance(off_route_m=OFF_ROUTE_M, largest_roll_deg=LARGEST_ROLL_DEG)
+ABOVE_PLAN_M = 50.0
+FLIGHT = FlightAllowance(off_route_m=OFF_ROUTE_M, largest_roll_deg=LARGEST_ROLL_DEG,
+                         above_plan_m=ABOVE_PLAN_M)
 FRAME_SIZE_PX = (640, 480)
 HEIGHT_ABOVE_GROUND_M = 500.0
 TERRAIN_M = 120.0
@@ -68,9 +70,11 @@ def _mapped(mount: CameraMount = NADIR) -> MappedGround:
 
 
 def _reach_across_the_track_m(mount: CameraMount = NADIR,
-                              agl_m: float = HEIGHT_ABOVE_GROUND_M) -> float:
-    return (OFF_ROUTE_M + view_swing_across_track_m(agl_m, mount, LARGEST_ROLL_DEG)
-            + frame_reach_m(agl_m, _camera(mount)))
+                              agl_m: float = HEIGHT_ABOVE_GROUND_M,
+                              above_plan_m: float = ABOVE_PLAN_M) -> float:
+    highest_m = agl_m + above_plan_m
+    return (OFF_ROUTE_M + view_swing_across_track_m(highest_m, mount, LARGEST_ROLL_DEG)
+            + frame_reach_m(highest_m, _camera(mount)))
 
 
 def test_a_roll_swings_a_nadir_view_by_the_height_times_its_tangent() -> None:
@@ -133,22 +137,35 @@ def test_the_ground_a_rolled_camera_looks_at_from_the_corridor_s_edge_is_mapped(
         _north_of(ROUTE_LATITUDE_DEG, side * reach_m * JUST_OUTSIDE), mid_route_deg)
 
 
-@pytest.mark.parametrize("side", [-1.0, 1.0])
-def test_a_world_told_how_much_ground_to_hold_around_the_view_holds_that_and_no_more(
-        side: float) -> None:
-    around_the_view_m = 175.0
-    flight = FlightAllowance(off_route_m=OFF_ROUTE_M, largest_roll_deg=LARGEST_ROLL_DEG,
-                             ground_around_the_view_m=around_the_view_m)
-    mapped = MappedGround.of(_camera(), flight, _eastbound_route(), _level_terrain)
+def test_the_ground_the_camera_sees_from_above_its_planned_height_is_mapped() -> None:
+    held_to_its_plan = MappedGround.of(
+        _camera(), FlightAllowance(off_route_m=OFF_ROUTE_M, largest_roll_deg=LARGEST_ROLL_DEG,
+                                   above_plan_m=0.0),
+        _eastbound_route(), _level_terrain)
     mid_route_deg = _east_of(30.0, 10_000.0)
-    reach_m = OFF_ROUTE_M + view_swing_across_track_m(
-        HEIGHT_ABOVE_GROUND_M, NADIR, LARGEST_ROLL_DEG) + around_the_view_m
+    seen_from_above_the_plan_m = _reach_across_the_track_m() * JUST_INSIDE
 
-    assert reach_m < _reach_across_the_track_m()
-    assert mapped.holds(
-        _north_of(ROUTE_LATITUDE_DEG, side * reach_m * JUST_INSIDE), mid_route_deg)
-    assert not mapped.holds(
-        _north_of(ROUTE_LATITUDE_DEG, side * reach_m * JUST_OUTSIDE), mid_route_deg)
+    assert seen_from_above_the_plan_m > _reach_across_the_track_m(above_plan_m=0.0)
+    assert _mapped().holds(
+        _north_of(ROUTE_LATITUDE_DEG, seen_from_above_the_plan_m), mid_route_deg)
+    assert not held_to_its_plan.holds(
+        _north_of(ROUTE_LATITUDE_DEG, seen_from_above_the_plan_m), mid_route_deg)
+
+
+def test_a_tilted_camera_above_its_planned_height_looks_at_ground_farther_ahead() -> None:
+    farther_ahead_m = (principal_offset_m(HEIGHT_ABOVE_GROUND_M + ABOVE_PLAN_M, TILTED_AHEAD)
+                       - principal_offset_m(HEIGHT_ABOVE_GROUND_M, TILTED_AHEAD))
+    looks_ahead_m = principal_offset_m(HEIGHT_ABOVE_GROUND_M, TILTED_AHEAD)
+    reach_m = _reach_across_the_track_m(TILTED_AHEAD)
+    route_end_deg = _east_of(30.0, 20_000.0)
+
+    assert farther_ahead_m == pytest.approx(ABOVE_PLAN_M)
+    assert _mapped(TILTED_AHEAD).holds(
+        ROUTE_LATITUDE_DEG,
+        _east_of(route_end_deg, looks_ahead_m + (farther_ahead_m + reach_m) * JUST_INSIDE))
+    assert not _mapped(TILTED_AHEAD).holds(
+        ROUTE_LATITUDE_DEG,
+        _east_of(route_end_deg, looks_ahead_m + (farther_ahead_m + reach_m) * JUST_OUTSIDE))
 
 
 def test_a_tilted_camera_s_ground_is_mapped_past_the_route_s_end_and_not_behind_it() -> None:

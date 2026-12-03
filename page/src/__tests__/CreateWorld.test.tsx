@@ -96,16 +96,16 @@ describe('creating a world', () => {
     );
   });
 
-  it('asks for the ground held around the view only when it is given', async () => {
+  it('asks for the height above its plan the aircraft may fly', async () => {
     const opened = await theFormOpened();
     await theRoutePicked();
-    await written('Ground around the view', '175');
+    await written('Above its plan', '80');
 
     const body = (await created(opened.asked)) as {settings: typeof DEFAULT_SETTINGS};
 
     expect(body.settings.flight).toEqual({
       ...DEFAULT_SETTINGS.flight,
-      ground_around_the_view_m: 175,
+      above_plan_m: 80,
     });
   });
 
